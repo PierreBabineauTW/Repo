@@ -1,0 +1,741 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{{ seo_title }}</title>
+  <meta name="description" content="{{ tagline }}" />
+
+  <!-- Open Graph -->
+  <meta property="og:title"       content="{{ seo_title }}" />
+  <meta property="og:description" content="{{ tagline }}" />
+  {% if image_hero %}
+  <meta property="og:image"       content="{{ image_hero }}" />
+  {% endif %}
+  <meta property="og:type"        content="website" />
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ── CSS Reset & Custom Properties ──────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --color-primary:    {{ color_primary }};
+      --color-secondary:  {{ color_secondary }};
+      --color-text:       #1a1a2e;
+      --color-muted:      #64748b;
+      --color-bg:         #ffffff;
+      --color-surface:    #f8fafc;
+      --color-border:     #e2e8f0;
+      --radius:           12px;
+      --radius-lg:        20px;
+      --shadow-sm:        0 1px 3px rgba(0,0,0,.08);
+      --shadow-md:        0 4px 16px rgba(0,0,0,.10);
+      --shadow-lg:        0 12px 40px rgba(0,0,0,.14);
+      --font:             'Inter', system-ui, sans-serif;
+      --max-w:            1100px;
+      --transition:       0.2s ease;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: var(--font);
+      color:       var(--color-text);
+      background:  var(--color-bg);
+      line-height: 1.6;
+    }
+
+    img { max-width: 100%; height: auto; display: block; }
+    a   { color: inherit; text-decoration: none; }
+
+    /* ── Layout Utilities ────────────────────────────────────────────── */
+    .container {
+      width:   min(var(--max-w), 100% - 2.5rem);
+      margin:  0 auto;
+    }
+
+    .section-label {
+      display:        inline-block;
+      font-size:      .75rem;
+      font-weight:    700;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      color:          var(--color-primary);
+      margin-bottom:  .75rem;
+    }
+
+    /* ── Navigation ──────────────────────────────────────────────────── */
+    .nav {
+      position:    sticky;
+      top:         0;
+      z-index:     100;
+      background:  rgba(255,255,255,.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--color-border);
+    }
+
+    .nav__inner {
+      display:         flex;
+      align-items:     center;
+      justify-content: space-between;
+      padding:         1rem 0;
+    }
+
+    .nav__logo {
+      display:     flex;
+      align-items: center;
+      gap:         .6rem;
+    }
+
+    .nav__logo-img {
+      width:         40px;
+      height:        40px;
+      border-radius: 50%;
+      object-fit:    cover;
+    }
+
+    .nav__brand {
+      font-weight: 700;
+      font-size:   1.05rem;
+      color:       var(--color-primary);
+    }
+
+    .nav__cta {
+      background:    var(--color-primary);
+      color:         #fff;
+      padding:       .55rem 1.25rem;
+      border-radius: var(--radius);
+      font-weight:   600;
+      font-size:     .9rem;
+      transition:    background var(--transition), transform var(--transition);
+    }
+
+    .nav__cta:hover {
+      background: var(--color-secondary);
+      transform:  translateY(-1px);
+    }
+
+    /* ── Hero ────────────────────────────────────────────────────────── */
+    .hero {
+      position:    relative;
+      overflow:    hidden;
+      min-height:  580px;
+      display:     flex;
+      align-items: center;
+    }
+
+    .hero__bg {
+      position:         absolute;
+      inset:            0;
+      background-image: url('{{ image_hero }}');
+      background-size:  cover;
+      background-position: center;
+      filter:           brightness(.42);
+    }
+
+    .hero__gradient {
+      position: absolute;
+      inset:    0;
+      background: linear-gradient(
+        135deg,
+        {{ color_primary }}dd 0%,
+        {{ color_secondary }}99 100%
+      );
+      mix-blend-mode: multiply;
+    }
+
+    .hero__content {
+      position:  relative;
+      z-index:   2;
+      max-width: 700px;
+      padding:   5rem 0;
+    }
+
+    .hero__eyebrow {
+      font-size:      .8rem;
+      font-weight:    600;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+      color:          rgba(255,255,255,.75);
+      margin-bottom:  1rem;
+    }
+
+    .hero__headline {
+      font-size:   clamp(2rem, 5vw, 3.5rem);
+      font-weight: 800;
+      line-height: 1.15;
+      color:       #fff;
+      margin-bottom: 1.25rem;
+    }
+
+    .hero__sub {
+      font-size:   clamp(1rem, 2vw, 1.2rem);
+      color:       rgba(255,255,255,.88);
+      max-width:   520px;
+      margin-bottom: 2.25rem;
+    }
+
+    .hero__actions {
+      display:    flex;
+      gap:        1rem;
+      flex-wrap:  wrap;
+      align-items: center;
+    }
+
+    .btn {
+      display:       inline-flex;
+      align-items:   center;
+      gap:           .5rem;
+      padding:       .8rem 1.75rem;
+      border-radius: var(--radius);
+      font-weight:   700;
+      font-size:     1rem;
+      cursor:        pointer;
+      border:        none;
+      transition:    all var(--transition);
+    }
+
+    .btn--primary {
+      background: #fff;
+      color:      var(--color-primary);
+      box-shadow: var(--shadow-lg);
+    }
+
+    .btn--primary:hover {
+      background: var(--color-secondary);
+      color:      #fff;
+      transform:  translateY(-2px);
+    }
+
+    .btn--outline {
+      background: transparent;
+      color:      #fff;
+      border:     2px solid rgba(255,255,255,.65);
+    }
+
+    .btn--outline:hover {
+      background: rgba(255,255,255,.12);
+      border-color: #fff;
+    }
+
+    .hero__trust {
+      color:      rgba(255,255,255,.65);
+      font-size:  .85rem;
+      display:    flex;
+      align-items: center;
+      gap:        .5rem;
+    }
+
+    /* ── About ───────────────────────────────────────────────────────── */
+    .about {
+      padding:    5rem 0;
+      background: var(--color-bg);
+    }
+
+    .about__grid {
+      display:   grid;
+      grid-template-columns: 1fr 1fr;
+      gap:       3.5rem;
+      align-items: center;
+    }
+
+    .about__img-wrap {
+      position:      relative;
+      border-radius: var(--radius-lg);
+      overflow:      hidden;
+      aspect-ratio:  4/3;
+      box-shadow:    var(--shadow-lg);
+    }
+
+    .about__img-wrap img {
+      width:   100%;
+      height:  100%;
+      object-fit: cover;
+    }
+
+    .about__badge {
+      position:      absolute;
+      bottom:        1.25rem;
+      right:         1.25rem;
+      background:    var(--color-primary);
+      color:         #fff;
+      padding:       .6rem 1rem;
+      border-radius: var(--radius);
+      font-weight:   700;
+      font-size:     .85rem;
+      box-shadow:    var(--shadow-md);
+    }
+
+    .about__text h2 {
+      font-size:     2rem;
+      font-weight:   800;
+      margin-bottom: 1.25rem;
+      line-height:   1.25;
+    }
+
+    .about__text p {
+      color:         var(--color-muted);
+      margin-bottom: 1rem;
+    }
+
+    /* ── Services ────────────────────────────────────────────────────── */
+    .services {
+      padding:    5rem 0;
+      background: var(--color-surface);
+    }
+
+    .services__header {
+      text-align:    center;
+      margin-bottom: 3rem;
+    }
+
+    .services__header h2 {
+      font-size:   2.25rem;
+      font-weight: 800;
+      margin-bottom: .75rem;
+    }
+
+    .services__header p {
+      color:     var(--color-muted);
+      max-width: 480px;
+      margin:    0 auto;
+    }
+
+    /* AI-generated services HTML is injected here; 
+       the template provides base styles and the AI generates the markup */
+    .services__content ul {
+      display:               grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap:                   1.5rem;
+      list-style:            none;
+      padding:               0;
+    }
+
+    .services__content li {
+      background:    var(--color-bg);
+      border-radius: var(--radius);
+      padding:       1.75rem 1.5rem;
+      box-shadow:    var(--shadow-sm);
+      border:        1px solid var(--color-border);
+      transition:    transform var(--transition), box-shadow var(--transition);
+    }
+
+    .services__content li:hover {
+      transform:  translateY(-3px);
+      box-shadow: var(--shadow-md);
+    }
+
+    .services__content li strong,
+    .services__content li b {
+      display:       block;
+      font-size:     1.05rem;
+      font-weight:   700;
+      margin-bottom: .4rem;
+      color:         var(--color-primary);
+    }
+
+    .services__content li p,
+    .services__content li span {
+      font-size:  .9rem;
+      color:      var(--color-muted);
+    }
+
+    /* ── Gallery ─────────────────────────────────────────────────────── */
+    .gallery {
+      padding:    5rem 0;
+      background: var(--color-bg);
+    }
+
+    .gallery__header {
+      text-align:    center;
+      margin-bottom: 2.5rem;
+    }
+
+    .gallery__header h2 {
+      font-size:   2rem;
+      font-weight: 800;
+    }
+
+    .gallery__grid {
+      display:               grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap:                   1rem;
+    }
+
+    .gallery__item {
+      border-radius: var(--radius);
+      overflow:      hidden;
+      aspect-ratio:  4/3;
+    }
+
+    .gallery__item img {
+      width:      100%;
+      height:     100%;
+      object-fit: cover;
+      transition: transform .4s ease;
+    }
+
+    .gallery__item:hover img {
+      transform: scale(1.04);
+    }
+
+    /* ── CTA Banner ──────────────────────────────────────────────────── */
+    .cta-banner {
+      padding:    5rem 0;
+      background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-secondary) 100%);
+      text-align: center;
+    }
+
+    .cta-banner h2 {
+      font-size:     2.25rem;
+      font-weight:   800;
+      color:         #fff;
+      margin-bottom: 1rem;
+    }
+
+    .cta-banner p {
+      color:         rgba(255,255,255,.82);
+      font-size:     1.1rem;
+      margin-bottom: 2rem;
+      max-width:     480px;
+      margin-left:   auto;
+      margin-right:  auto;
+    }
+
+    .cta-banner .btn--white {
+      background: #fff;
+      color:      var(--color-primary);
+      font-size:  1.05rem;
+      padding:    .9rem 2.25rem;
+    }
+
+    .cta-banner .btn--white:hover {
+      background: var(--color-secondary);
+      color:      #fff;
+    }
+
+    .cta-banner__phone {
+      display:     block;
+      margin-top:  1.25rem;
+      color:       rgba(255,255,255,.78);
+      font-size:   .9rem;
+    }
+
+    .cta-banner__phone a {
+      color:       #fff;
+      font-weight: 700;
+    }
+
+    /* ── Rating Badge ────────────────────────────────────────────────── */
+    .rating-strip {
+      background: var(--color-surface);
+      padding:    1.5rem 0;
+      border-top: 1px solid var(--color-border);
+      border-bottom: 1px solid var(--color-border);
+    }
+
+    .rating-strip__inner {
+      display:     flex;
+      align-items: center;
+      justify-content: center;
+      gap:         2rem;
+      flex-wrap:   wrap;
+    }
+
+    .rating-strip__item {
+      display:     flex;
+      align-items: center;
+      gap:         .5rem;
+      font-size:   .9rem;
+      color:       var(--color-muted);
+    }
+
+    .rating-strip__item strong {
+      color:       var(--color-text);
+      font-weight: 700;
+    }
+
+    .stars {
+      color: #f59e0b;
+      letter-spacing: .05em;
+    }
+
+    /* ── Footer ──────────────────────────────────────────────────────── */
+    .footer {
+      background: #0f172a;
+      color:      rgba(255,255,255,.65);
+      padding:    3rem 0 2rem;
+    }
+
+    .footer__inner {
+      display:         flex;
+      justify-content: space-between;
+      align-items:     flex-start;
+      gap:             2rem;
+      flex-wrap:       wrap;
+    }
+
+    .footer__brand {
+      font-size:   1rem;
+      font-weight: 700;
+      color:       #fff;
+      margin-bottom: .5rem;
+    }
+
+    .footer__address {
+      font-size:   .85rem;
+      line-height: 1.8;
+    }
+
+    .footer__links a {
+      display:     block;
+      color:       rgba(255,255,255,.55);
+      font-size:   .85rem;
+      margin-bottom: .4rem;
+      transition:  color var(--transition);
+    }
+
+    .footer__links a:hover {
+      color: var(--color-primary);
+    }
+
+    .footer__bottom {
+      margin-top:  2rem;
+      padding-top: 1.5rem;
+      border-top:  1px solid rgba(255,255,255,.1);
+      text-align:  center;
+      font-size:   .8rem;
+      color:       rgba(255,255,255,.35);
+    }
+
+    /* ── Responsive ──────────────────────────────────────────────────── */
+    @media (max-width: 768px) {
+      .about__grid {
+        grid-template-columns: 1fr;
+      }
+      .about__img-wrap {
+        order: -1;
+      }
+      .nav__cta {
+        display: none;
+      }
+      .hero__actions {
+        flex-direction: column;
+        align-items:    flex-start;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- ── Navigation ─────────────────────────────────────────────────── -->
+  <nav class="nav">
+    <div class="container">
+      <div class="nav__inner">
+        <a href="#" class="nav__logo">
+          {% if image_logo %}
+          <img src="{{ image_logo }}" alt="{{ business_name }} logo" class="nav__logo-img" />
+          {% endif %}
+          <span class="nav__brand">{{ business_name }}</span>
+        </a>
+        <a href="tel:{{ business_phone }}" class="nav__cta">📞 {{ cta_text }}</a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ── Hero ───────────────────────────────────────────────────────── -->
+  <section class="hero">
+    <div class="hero__bg"></div>
+    <div class="hero__gradient"></div>
+    <div class="container">
+      <div class="hero__content">
+        <p class="hero__eyebrow">{{ business_city }}, {{ business_state }} • {{ category | default("Local Service") }}</p>
+        <h1 class="hero__headline">{{ hero_text }}</h1>
+        <p class="hero__sub">{{ tagline }}</p>
+        <div class="hero__actions">
+          <a href="tel:{{ business_phone }}" class="btn btn--primary">
+            📞 {{ cta_text }}
+          </a>
+          <a href="#about" class="btn btn--outline">Learn More</a>
+        </div>
+        {% if business_rating %}
+        <div style="margin-top:1.75rem;">
+          <p class="hero__trust">
+            <span class="stars">★★★★★</span>
+            <strong style="color:#fff">{{ business_rating }}</strong>
+            — {{ business_reviews }} Google Reviews
+          </p>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+  </section>
+
+  <!-- ── Rating Strip ───────────────────────────────────────────────── -->
+  {% if business_rating %}
+  <div class="rating-strip">
+    <div class="container">
+      <div class="rating-strip__inner">
+        <div class="rating-strip__item">
+          <span class="stars">★★★★★</span>
+          <span><strong>{{ business_rating }}/5</strong> on Google</span>
+        </div>
+        <div class="rating-strip__item">
+          <span>🏆</span>
+          <span><strong>{{ business_reviews }}+</strong> Satisfied Customers</span>
+        </div>
+        <div class="rating-strip__item">
+          <span>📍</span>
+          <span>Serving <strong>{{ business_city }}</strong> & Surrounding Areas</span>
+        </div>
+        <div class="rating-strip__item">
+          <span>⚡</span>
+          <span><strong>Fast Response</strong> · Free Quotes</span>
+        </div>
+      </div>
+    </div>
+  </div>
+  {% endif %}
+
+  <!-- ── About ──────────────────────────────────────────────────────── -->
+  <section class="about" id="about">
+    <div class="container">
+      <div class="about__grid">
+        {% if image_gallery1 %}
+        <div class="about__img-wrap">
+          <img src="{{ image_gallery1 }}" alt="{{ business_name }} work" loading="lazy" />
+          <div class="about__badge">⭐ Trusted Local Pro</div>
+        </div>
+        {% endif %}
+        <div class="about__text">
+          <span class="section-label">About Us</span>
+          {{ about_html | safe }}
+          <a href="tel:{{ business_phone }}" class="btn btn--primary" style="margin-top:1.5rem;background:var(--color-primary);color:#fff;">
+            📞 Call {{ business_phone }}
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── Services ───────────────────────────────────────────────────── -->
+  <section class="services" id="services">
+    <div class="container">
+      <div class="services__header">
+        <span class="section-label">What We Do</span>
+        <h2>Our Services</h2>
+        <p>Professional results, local expertise, fair pricing.</p>
+      </div>
+      <div class="services__content">
+        {{ services_html | safe }}
+      </div>
+    </div>
+  </section>
+
+  <!-- ── Gallery ────────────────────────────────────────────────────── -->
+  {% if image_gallery1 or image_gallery2 %}
+  <section class="gallery" id="gallery">
+    <div class="container">
+      <div class="gallery__header">
+        <span class="section-label">Our Work</span>
+        <h2>Recent Projects</h2>
+      </div>
+      <div class="gallery__grid">
+        {% if image_hero %}
+        <div class="gallery__item">
+          <img src="{{ image_hero }}" alt="{{ business_name }} project" loading="lazy" />
+        </div>
+        {% endif %}
+        {% if image_gallery1 %}
+        <div class="gallery__item">
+          <img src="{{ image_gallery1 }}" alt="{{ business_name }} work" loading="lazy" />
+        </div>
+        {% endif %}
+        {% if image_gallery2 %}
+        <div class="gallery__item">
+          <img src="{{ image_gallery2 }}" alt="{{ business_name }} project" loading="lazy" />
+        </div>
+        {% endif %}
+      </div>
+    </div>
+  </section>
+  {% endif %}
+
+  <!-- ── CTA Banner ─────────────────────────────────────────────────── -->
+  <section class="cta-banner" id="contact">
+    <div class="container">
+      <h2>Ready to Get Started?</h2>
+      <p>{{ tagline }}</p>
+      <a href="tel:{{ business_phone }}" class="btn btn--white">
+        📞 {{ cta_text }}
+      </a>
+      {% if business_phone %}
+      <span class="cta-banner__phone">
+        Or call us directly: <a href="tel:{{ business_phone }}">{{ business_phone }}</a>
+      </span>
+      {% endif %}
+    </div>
+  </section>
+
+  <!-- ── Footer ─────────────────────────────────────────────────────── -->
+  <footer class="footer">
+    <div class="container">
+      <div class="footer__inner">
+        <div>
+          <p class="footer__brand">{{ business_name }}</p>
+          <address class="footer__address" style="font-style:normal">
+            {{ business_address }}<br />
+            {{ business_city }}, {{ business_state }}
+            {% if business_phone %}
+            <br /><a href="tel:{{ business_phone }}" style="color:#fff">{{ business_phone }}</a>
+            {% endif %}
+          </address>
+        </div>
+        <div class="footer__links">
+          <a href="#about">About</a>
+          <a href="#services">Services</a>
+          <a href="#gallery">Gallery</a>
+          <a href="#contact">Contact</a>
+          {% if facebook_url %}
+          <a href="{{ facebook_url }}" target="_blank" rel="noopener">Facebook</a>
+          {% endif %}
+        </div>
+      </div>
+      <div class="footer__bottom">
+        © {{ year }} {{ business_name }} · {{ business_city }}, {{ business_state }} ·
+        <a href="{{ facebook_url }}" style="color:rgba(255,255,255,.45)">Facebook</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ── Schema.org Local Business Structured Data ──────────────────── -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "LocalBusiness",
+    "name": "{{ business_name }}",
+    "description": "{{ tagline }}",
+    "address": {
+      "@type": "PostalAddress",
+      "streetAddress": "{{ business_address }}",
+      "addressLocality": "{{ business_city }}",
+      "addressRegion": "{{ business_state }}",
+      "addressCountry": "US"
+    },
+    "telephone": "{{ business_phone }}",
+    "aggregateRating": {
+      "@type": "AggregateRating",
+      "ratingValue": "{{ business_rating }}",
+      "reviewCount": "{{ business_reviews }}"
+    }
+  }
+  </script>
+
+</body>
+</html>
